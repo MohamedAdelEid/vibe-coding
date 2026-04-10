@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sprint Orbit Workspace</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <h1>🚀 Sprint Orbit</h1>
+        <div class="header-controls">
+          <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Find cards, tags, people..." />
+          </div>
+          <button class="btn btn-primary" id="newTaskBtn">+ Add Card</button>
+          <button class="btn btn-secondary" id="leaderboardBtn">
+            🏁 Team Pulse
+          </button>
+        </div>
+      </header>
+
+      <div class="main-content">
+        <!-- Sidebar with Users & Stats -->
+        <aside class="sidebar">
+          <div class="sidebar-section">
+            <h3>🧑‍🚀 Crew</h3>
+            <div class="users-list" id="usersList">
+              <!-- Users will be added dynamically -->
+            </div>
+            <button class="btn btn-small" id="addUserBtn">+ Add Crew Member</button>
+          </div>
+
+          <div class="sidebar-section">
+            <h3>📊 Mission Snapshot</h3>
+            <div class="stats-container">
+              <div class="stat-item">
+                <span class="stat-label">Total Cards</span>
+                <span class="stat-value" id="totalTasks">0</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Landed</span>
+                <span class="stat-value" id="completedTasks">0</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">In Orbit</span>
+                <span class="stat-value" id="progressTasks">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <h3>🌟 Milestones</h3>
+            <div class="achievements-list" id="achievementsList">
+              <!-- Achievements will be shown here -->
+            </div>
+          </div>
+        </aside>
+
+        <!-- Kanban Board -->
+        <div class="kanban-wrapper">
+          <div class="kanban-board">
+            <!-- To Do Column -->
+            <div class="kanban-column" data-status="todo">
+              <div class="column-header">
+                <h2>📥 Backlog</h2>
+                <span class="task-count">0</span>
+              </div>
+              <div class="kanban-tasks" id="todo-tasks">
+                <!-- Tasks will be added here -->
+              </div>
+            </div>
+
+            <!-- In Progress Column -->
+            <div class="kanban-column" data-status="progress">
+              <div class="column-header">
+                <h2>🛠️ Building</h2>
+                <span class="task-count">0</span>
+              </div>
+              <div class="kanban-tasks" id="progress-tasks">
+                <!-- Tasks will be added here -->
+              </div>
+            </div>
+
+            <!-- Review Column -->
+            <div class="kanban-column" data-status="review">
+              <div class="column-header">
+                <h2>🔎 QA Check</h2>
+                <span class="task-count">0</span>
+              </div>
+              <div class="kanban-tasks" id="review-tasks">
+                <!-- Tasks will be added here -->
+              </div>
+            </div>
+
+            <!-- Done Column -->
+            <div class="kanban-column" data-status="done">
+              <div class="column-header">
+                <h2>✅ Deployed</h2>
+                <span class="task-count">0</span>
+              </div>
+              <div class="kanban-tasks" id="done-tasks">
+                <!-- Tasks will be added here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for New Task -->
+    <div class="modal" id="taskModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Create New Card</h2>
+          <button class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="taskForm">
+            <div class="form-group">
+              <label for="taskTitle">Card Title *</label>
+              <input
+                type="text"
+                id="taskTitle"
+                required
+                placeholder="Enter card title"
+              />
+            </div>
+            <div class="form-group">
+              <label for="taskDesc">Brief</label>
+              <textarea
+                id="taskDesc"
+                placeholder="Card details..."
+              ></textarea>
+            </div>
+            <div class="form-group">
+              <label for="taskPriority">Priority</label>
+              <select id="taskPriority">
+                <option value="low">🟢 Low</option>
+                <option value="medium" selected>🟡 Medium</option>
+                <option value="high">🔴 High</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="taskAssignee">Assign To</label>
+              <select id="taskAssignee">
+                <option value="">Select a user...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="taskPoints">Impact Score</label>
+              <input
+                type="number"
+                id="taskPoints"
+                min="1"
+                max="100"
+                value="10"
+                placeholder="Score earned on completion"
+              />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Create Card</button>
+              <button type="button" class="btn btn-secondary close-btn-alt">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for New User -->
+    <div class="modal" id="userModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Add Crew Member</h2>
+          <button class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="userForm">
+            <div class="form-group">
+              <label for="userName">Name *</label>
+              <input
+                type="text"
+                id="userName"
+                required
+                placeholder="Enter user name"
+              />
+            </div>
+            <div class="form-group">
+              <label for="userColor">Avatar Color</label>
+              <div class="color-picker">
+                <input
+                  type="radio"
+                  name="color"
+                  value="red"
+                  id="colorRed"
+                  checked
+                />
+                <label for="colorRed" style="background: #ff6b6b"></label>
+                <input type="radio" name="color" value="blue" id="colorBlue" />
+                <label for="colorBlue" style="background: #4ecdc4"></label>
+                <input
+                  type="radio"
+                  name="color"
+                  value="green"
+                  id="colorGreen"
+                />
+                <label for="colorGreen" style="background: #45b7d1"></label>
+                <input
+                  type="radio"
+                  name="color"
+                  value="purple"
+                  id="colorPurple"
+                />
+                <label for="colorPurple" style="background: #96ceb4"></label>
+                <input
+                  type="radio"
+                  name="color"
+                  value="orange"
+                  id="colorOrange"
+                />
+                <label for="colorOrange" style="background: #ffeaa7"></label>
+                <input type="radio" name="color" value="pink" id="colorPink" />
+                <label for="colorPink" style="background: #dda5c4"></label>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Add Member</button>
+              <button type="button" class="btn btn-secondary close-btn-alt">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for Leaderboard -->
+    <div class="modal" id="leaderboardModal">
+      <div class="modal-content modal-large">
+        <div class="modal-header">
+          <h2>🏁 Crew Standings</h2>
+          <button class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="leaderboard-table" id="leaderboardTable">
+            <!-- Leaderboard will be rendered here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for Edit Task -->
+    <div class="modal" id="editTaskModal">
+      <div class="modal-content modal-large">
+        <div class="modal-header">
+          <h2>✏️ Edit Card</h2>
+          <button class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="edit-task-container">
+            <div class="edit-task-form">
+              <form id="editTaskForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="editTaskTitle">Card Title *</label>
+                    <input
+                      type="text"
+                      id="editTaskTitle"
+                      required
+                      placeholder="Enter card title"
+                    />
+                  </div>
+                  <div class="form-group">
+                    <label for="editTaskPoints">Impact Score</label>
+                    <input
+                      type="number"
+                      id="editTaskPoints"
+                      min="1"
+                      max="100"
+                      placeholder="Points"
+                    />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="editTaskDesc">Brief</label>
+                  <textarea
+                    id="editTaskDesc"
+                    placeholder="Card details..."
+                  ></textarea>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="editTaskPriority">Priority</label>
+                    <select id="editTaskPriority">
+                      <option value="low">🟢 Low</option>
+                      <option value="medium">🟡 Medium</option>
+                      <option value="high">🔴 High</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="editTaskAssignee">Assign To</label>
+                    <select id="editTaskAssignee">
+                      <option value="">Select a user...</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="editTaskDueDate">Due Date</label>
+                    <input type="date" id="editTaskDueDate" />
+                  </div>
+                  <div class="form-group">
+                    <label for="editTaskEstimated">Estimated Hours</label>
+                    <input
+                      type="number"
+                      id="editTaskEstimated"
+                      min="0.5"
+                      step="0.5"
+                      placeholder="Hours"
+                    />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="editTaskTags">Tags (comma-separated)</label>
+                  <input
+                    type="text"
+                    id="editTaskTags"
+                    placeholder="e.g. bug, feature, urgent"
+                  />
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">
+                    Save Changes
+                  </button>
+                  <button type="button" class="btn btn-secondary" id="duplicateTaskBtn">
+                    📋 Clone Card
+                  </button>
+                  <button type="button" class="btn btn-secondary close-btn-alt">
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="edit-task-sidebar">
+              <div class="task-activity">
+                <h3>📋 Timeline</h3>
+                <div id="taskActivityLog" class="activity-log">
+                  <!-- Activity will be rendered here -->
+                </div>
+              </div>
+
+              <div class="task-subtasks">
+                <h3>✅ Checklist</h3>
+                <div id="taskSubtasks" class="subtasks-list">
+                  <!-- Subtasks will be rendered here -->
+                </div>
+                <div class="add-subtask">
+                  <input
+                    type="text"
+                    id="newSubtaskInput"
+                    placeholder="Add checklist item..."
+                  />
+                  <button type="button" class="btn-icon" id="addSubtaskBtn">
+                    ➕
+                  </button>
+                </div>
+              </div>
+
+              <div class="task-time-tracking">
+                <h3>⏱️ Time Tracking</h3>
+                <div class="time-info">
+                  <div class="time-item">
+                    <span class="label">Estimated</span>
+                    <span id="trackingEstimated">-</span>
+                  </div>
+                  <div class="time-item">
+                    <span class="label">Spent</span>
+                    <input
+                      type="number"
+                      id="timeSpent"
+                      min="0"
+                      step="0.5"
+                      placeholder="Hours"
+                    />
+                  </div>
+                  <button type="button" class="btn-small" id="logTimeBtn">
+                    Log Time
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
